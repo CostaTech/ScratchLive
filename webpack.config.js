@@ -45,6 +45,11 @@ const baseConfig = new ScratchWebpackConfigBuilder(
         }
     })
     .addModuleRule({
+        // ScratchLive: vedi scripts/relative-public-path-loader.js (worker di scratch-storage su GitHub Pages)
+        test: /scratch-storage[\\/]dist[\\/]web[\\/]scratch-storage\.js$/,
+        loader: path.resolve(__dirname, 'scripts/relative-public-path-loader.js')
+    })
+    .addModuleRule({
         test: /\.(svg|png|wav|mp3|gif|jpg)$/,
         resourceQuery: /^$/, // reject any query string
         type: 'asset' // let webpack decide on the best type of asset
@@ -75,6 +80,14 @@ const baseConfig = new ScratchWebpackConfigBuilder(
             {
                 context: 'node_modules/scratch-vm/dist/web',
                 from: 'extension-worker.{js,js.map}',
+                noErrorOnMissing: true
+            },
+            {
+                // ScratchLive: scratch-storage scarica gli asset (sprite, costumi, suoni della
+                // libreria) con un web worker caricato da `chunks/`. Senza questa copia il
+                // worker dà 404 e la libreria resta in attesa per sempre.
+                context: 'node_modules/scratch-storage/dist/web',
+                from: 'chunks/fetch-worker.*',
                 noErrorOnMissing: true
             }
         ]
