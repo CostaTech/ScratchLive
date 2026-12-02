@@ -32,15 +32,15 @@ const emulatorConfig = {
     databaseURL: `http://${host}:${DATABASE_EMULATOR_PORT}?ns=demo-scratchlive-default-rtdb`
 };
 
-// >>> Incolla qui il firebaseConfig della tua Web App (console Firebase → Impostazioni progetto) <<<
+// Progetto Firebase reale (piano Spark gratuito). Valori pubblici per natura: vedi nota in cima.
 const productionConfig = {
-    apiKey: 'DA_COMPILARE',
-    authDomain: 'DA_COMPILARE.firebaseapp.com',
-    projectId: 'DA_COMPILARE',
-    databaseURL: 'https://DA_COMPILARE-default-rtdb.europe-west1.firebasedatabase.app',
-    appId: 'DA_COMPILARE'
+    apiKey: 'AIzaSyCQXzVW1nGrwfM7IIGbuBUYDKt48NljzCE',
+    authDomain: 'scratchlive-9634a.firebaseapp.com',
+    projectId: 'scratchlive-9634a',
+    databaseURL: 'https://scratchlive-9634a-default-rtdb.europe-west1.firebasedatabase.app',
+    appId: '1:388175968372:web:56cafd468cad253199f921'
 };
 
 export const firebaseConfig = USE_EMULATOR ? emulatorConfig : productionConfig;
 
-export const isConfigured = USE_EMULATOR || productionConfig.apiKey !== 'DA_COMPILARE';
+export const isConfigured = true;
