@@ -1,0 +1,57 @@
+# ScratchLive: compila l'editor e lo pubblica su GitHub Pages a ogni push su main.
+name: Deploy su GitHub Pages
+
+on:
+    push:
+        branches: [main]
+    workflow_dispatch: # permette anche l'avvio manuale dalla scheda Actions
+
+permissions:
+    contents: read
+    pages: write
+    id-token: write
+
+concurrency:
+    group: pages
+    cancel-in-progress: true
+
+jobs:
+    build:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v4
+
+            - uses: actions/setup-node@v4
+              with:
+                  node-version-file: .nvmrc
+                  cache: npm
+
+            - run: npm ci
+
+            - name: Build di produzione
+              run: npm run build
+              env:
+                  NODE_ENV: production
+                  NODE_OPTIONS: --max-old-space-size=6144
+
+            - name: Tieni solo l'editor (niente esempi né source map)
+              run: |
+                  find build -name '*.map' -delete
+                  rm -f build/player.* build/blocksonly.* build/blocks-only.html
+                  rm -f build/compatibilitytesting.* build/compatibility-testing.html
+                  touch build/.nojekyll
+                  du -sh build
+
+            - uses: actions/upload-pages-artifact@v3
+              with:
+                  path: build
+
+    deploy:
+        needs: build
+        runs-on: ubuntu-latest
+        environment:
+            name: github-pages
+            url: ${{ steps.deployment.outputs.page_url }}
+        steps:
+            - id: deployment
+              uses: actions/deploy-pages@v4
