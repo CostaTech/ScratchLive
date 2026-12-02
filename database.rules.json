@@ -1,0 +1,42 @@
+{
+  "rules": {
+    // ScratchLive: chi conosce il link di una stanza può leggerla e modificarla
+    // (come "chiunque abbia il link può modificare" di Google Docs).
+    // Serve sempre il login anonimo; nessuno può elencare le stanze né scrivere a nome di altri.
+    "rooms": {
+      "$room": {
+        ".read": "auth != null && $room.matches(/^[A-Za-z0-9_-]{3,64}$/)",
+
+        // progetto di partenza: si può sostituire (compattazione) ma non cancellare
+        "base": {
+          ".write": "auth != null && newData.exists()",
+          ".validate": "newData.hasChildren(['u', 'p', 'logKey']) && newData.child('u').val() === auth.uid && newData.child('p').isString() && newData.child('p').val().length < 5000000"
+        },
+
+        // log delle modifiche: solo aggiunte, mai modifiche o cancellazioni
+        "log": {
+          "$entry": {
+            ".write": "auth != null && !data.exists()",
+            ".validate": "newData.hasChildren(['u', 'c', 'k']) && newData.child('u').val() === auth.uid && newData.child('k').isString() && newData.child('k').val().matches(/^[bxsp]$/)"
+          }
+        },
+
+        // costumi e suoni caricati dagli utenti (base64, max ~7 MB di file)
+        "assets": {
+          "$asset": {
+            ".write": "auth != null && !data.exists()",
+            ".validate": "newData.hasChildren(['u', 'type', 'format', 'data']) && newData.child('u').val() === auth.uid && newData.child('data').isString() && newData.child('data').val().length < 10000000"
+          }
+        },
+
+        // utenti collegati: ognuno gestisce solo le proprie voci
+        "presence": {
+          "$key": {
+            ".write": "auth != null && $key.beginsWith(auth.uid + '_')",
+            ".validate": "newData.hasChildren(['joinedAt'])"
+          }
+        }
+      }
+    }
+  }
+}

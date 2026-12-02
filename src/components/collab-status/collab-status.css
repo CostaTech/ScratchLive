@@ -1,0 +1,45 @@
+@import "../../css/colors.css";
+@import "../../css/units.css";
+
+.collab-status {
+    display: flex;
+    align-items: center;
+    align-self: center;
+    margin: 0 0.5rem;
+    padding: 0 0.5rem;
+    height: 2rem;
+    border-radius: 0.25rem;
+    background-color: $ui-black-transparent;
+    color: $ui-white;
+    font-size: 0.75rem;
+    font-weight: bold;
+    white-space: nowrap;
+    user-select: none;
+}
+
+.dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    margin-right: 0.4rem;
+    border-radius: 50%;
+    background-color: #bbbbbb;
+}
+
+.dot-online { background-color: #4cd964; }
+.dot-connecting { background-color: #ffbf00; }
+.dot-error { background-color: #ff4c4c; }
+
+.button {
+    margin-left: 0.5rem;
+    padding: 0.2rem 0.5rem;
+    border: 1px solid $ui-white;
+    border-radius: 0.25rem;
+    background: transparent;
+    color: $ui-white;
+    font: inherit;
+    cursor: pointer;
+}
+
+.button:hover {
+    background-color: $ui-white-transparent;
+}

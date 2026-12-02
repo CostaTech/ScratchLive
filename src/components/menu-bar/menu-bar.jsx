@@ -93,6 +93,7 @@ import prehistoricLogo from './prehistoric-logo.svg';
 import oldtimeyLogo from './oldtimey-logo.svg';
 
 import sharedMessages from '../../lib/shared-messages';
+import CollabStatus from '../collab-status/collab-status.jsx';
 
 const ariaMessages = defineMessages({
     tutorials: {
@@ -722,6 +723,8 @@ class MenuBar extends React.Component {
                                 <FormattedMessage {...ariaMessages.debug} />
                             </span>
                         </div>
+                        {/* ScratchLive: stanza di collaborazione live */}
+                        <CollabStatus />
                     </div>
                 </div>
 
