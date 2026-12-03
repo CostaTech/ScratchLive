@@ -2,18 +2,21 @@ import classNames from 'classnames';
 import PropTypes from 'prop-types';
 import React from 'react';
 import {connect} from 'react-redux';
+import {FormattedMessage, injectIntl, intlShape} from 'react-intl';
 
 import collabSession, {createRoomId, getRoomFromUrl} from '../../lib/collab/collab-session';
 import {getIsShowingProject} from '../../reducers/project-state';
+import {collabMessages} from '../../lib/collab/collab-messages';
 
 import styles from './collab-status.css';
 
+// Testi tradotti: vedi src/lib/collab/collab-messages.js
+const messages = collabMessages;
+
 const STATE_LABELS = {
-    idle: '',
-    connecting: 'Connessione…',
-    reconnecting: 'Riconnessione…',
-    online: 'Online',
-    error: 'Errore'
+    connecting: messages.connecting,
+    reconnecting: messages.reconnecting,
+    error: messages.error
 };
 
 /**
@@ -62,21 +65,22 @@ class CollabStatus extends React.Component {
             navigator.clipboard.writeText(window.location.href).then(done);
         } else {
             // eslint-disable-next-line no-alert
-            window.prompt('Copia questo link e mandalo agli altri:', window.location.href);
+            window.prompt(this.props.intl.formatMessage(messages.copyPrompt), window.location.href);
         }
     }
     render () {
         const {state, roomId, users, error} = this.state.status;
+        const {intl} = this.props;
         if (state === 'idle') {
             return (
                 <div className={styles.collabStatus}>
                     <button
                         className={styles.button}
                         disabled={!this.props.isShowingProject}
-                        title="Crea una stanza e modifica questo progetto insieme ad altri"
+                        title={intl.formatMessage(messages.collaborateTooltip)}
                         onClick={this.handleStart}
                     >
-                        {'Collabora'}
+                        <FormattedMessage {...messages.collaborate} />
                     </button>
                 </div>
             );
@@ -84,7 +88,7 @@ class CollabStatus extends React.Component {
         return (
             <div
                 className={styles.collabStatus}
-                title={error || `Stanza ${roomId} · ${users} ${users === 1 ? 'utente collegato' : 'utenti collegati'}`}
+                title={error || intl.formatMessage(messages.roomTooltip, {room: roomId, count: users})}
             >
                 <span
                     className={classNames(styles.dot, {
@@ -95,15 +99,20 @@ class CollabStatus extends React.Component {
                 />
                 <span>
                     {state === 'online' ?
-                        `${users} online` :
-                        STATE_LABELS[state]}
+                        <FormattedMessage
+                            {...messages.online}
+                            values={{count: users}}
+                        /> :
+                        <FormattedMessage {...STATE_LABELS[state]} />}
                 </span>
                 {state !== 'error' && (
                     <button
                         className={styles.button}
                         onClick={this.handleCopy}
                     >
-                        {this.state.copied ? 'Copiato!' : 'Copia link'}
+                        {this.state.copied ?
+                            <FormattedMessage {...messages.copied} /> :
+                            <FormattedMessage {...messages.copyLink} />}
                     </button>
                 )}
             </div>
@@ -112,6 +121,7 @@ class CollabStatus extends React.Component {
 }
 
 CollabStatus.propTypes = {
+    intl: intlShape.isRequired,
     isShowingProject: PropTypes.bool,
     vm: PropTypes.shape({}).isRequired
 };
@@ -121,4 +131,4 @@ const mapStateToProps = state => ({
     vm: state.scratchGui.vm
 });
 
-export default connect(mapStateToProps)(CollabStatus);
+export default injectIntl(connect(mapStateToProps)(CollabStatus));

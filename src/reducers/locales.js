@@ -1,7 +1,11 @@
 import {addLocaleData} from 'react-intl';
 
 import {localeData, isRtl} from 'scratch-l10n';
-import editorMessages from 'scratch-l10n/locales/editor-msgs';
+import scratchEditorMessages from 'scratch-l10n/locales/editor-msgs';
+// ScratchLive: aggiunge i testi del collab (pulsante "Collabora" ecc.) a ogni lingua
+import {withCollabMessages} from '../lib/collab/collab-messages';
+
+const editorMessages = withCollabMessages(scratchEditorMessages);
 
 addLocaleData(localeData);
 
@@ -29,8 +33,8 @@ const reducer = function (state, action) {
         return Object.assign({}, state, {
             isRtl: state.isRtl,
             locale: state.locale,
-            messagesByLocale: action.messagesByLocale,
-            messages: action.messagesByLocale[state.locale]
+            messagesByLocale: withCollabMessages(action.messagesByLocale),
+            messages: withCollabMessages(action.messagesByLocale)[state.locale]
         });
     default:
         return state;
